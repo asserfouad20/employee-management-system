@@ -10,6 +10,7 @@ import {
   FaUser,
 } from "react-icons/fa";
 import axios from "axios";
+import DashboardCharts from "./DashboardCharts";
 
 const AdminSummary = () => {
   const [summary, setSummary] = useState({
@@ -113,6 +114,9 @@ const AdminSummary = () => {
           />
         </div>
       </div>
+
+      {/* Charts */}
+      <DashboardCharts />
     </div>
   );
 };

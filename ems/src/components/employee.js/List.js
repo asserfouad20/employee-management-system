@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import { FaPlus } from "react-icons/fa";
+import { FaPlus, FaDownload } from "react-icons/fa";
+import { exportToCsv, today } from "../../utils/csv";
 import DataTable from "react-data-table-component";
 import {
   columns as employeeColumns,
@@ -97,6 +98,11 @@ export default function List() {
             dept: emp.department?.dep_name || "No Department",
             dob: new Date(emp.dob).toLocaleDateString(),
             image: emp.userId?.profileImage || "",
+            employeeId: emp.employeeId || "",
+            designation: emp.designation || "",
+            salary: emp.salary ?? "",
+            gender: emp.gender || "",
+            dobIso: emp.dob ? new Date(emp.dob).toISOString().slice(0, 10) : "",
             action: (
               <EmployeeButtons
                 empId={emp._id}
@@ -141,6 +147,25 @@ export default function List() {
           className="w-full sm:w-80 px-4 py-2 bg-[#242b35] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
         />
 
+        <div className="flex items-center gap-3">
+        <button
+          onClick={() =>
+            exportToCsv(`employees-${today()}.csv`, [
+              { header: "Employee ID", value: (r) => r.employeeId },
+              { header: "Name", value: (r) => r.name },
+              { header: "Email", value: (r) => r.email },
+              { header: "Department", value: (r) => r.dept },
+              { header: "Designation", value: (r) => r.designation },
+              { header: "Gender", value: (r) => r.gender },
+              { header: "Date of Birth", value: (r) => r.dobIso },
+              { header: "Salary", value: (r) => r.salary },
+            ], filteredEmployees)
+          }
+          disabled={!filteredEmployees.length}
+          className="flex items-center justify-center gap-2 h-10 px-4 bg-[#242b35] border border-gray-600 text-gray-200 rounded-xl text-sm hover:border-blue-500 hover:text-blue-400 disabled:opacity-40"
+        >
+          <FaDownload /> Export CSV
+        </button>
         <Link
           to="/admin-dashboard/add-employee"
           className="flex items-center justify-center w-full sm:w-10 h-10 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors duration-300 shadow-lg hover:shadow-xl"
@@ -148,6 +173,7 @@ export default function List() {
         >
           <FaPlus className="text-sm" />
         </Link>
+        </div>
       </div>
 
       <div className="mt-5 bg-[#242b35] shadow-2xl rounded-xl border border-gray-700/50 overflow-x-auto">

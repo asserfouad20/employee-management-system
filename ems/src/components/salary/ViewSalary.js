@@ -4,6 +4,10 @@ import { useParams, Link } from "react-router-dom";
 import DataTable from "react-data-table-component";
 import axios from "axios";
 import { showToast } from "../../utils/toast";
+import { FaDownload, FaFilePdf } from "react-icons/fa";
+import { downloadPayslip } from "../../utils/payslip";
+import { formatDay } from "../../utils/tableStyles";
+import { exportToCsv } from "../../utils/csv";
 
 const customStyles = {
   table: {
@@ -120,7 +124,20 @@ const columns = [
       </span>
     ),
   },
-  { name: "Pay Date", selector: (row) => row.payDate, sortable: true },
+  { name: "Pay Date", selector: (row) => row.payDateRaw, cell: (row) => row.payDate, sortable: true },
+  {
+    name: "Payslip",
+    cell: (row) => (
+      <button
+        onClick={() => downloadPayslip(row._id)}
+        className="flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300"
+        title="Download payslip (PDF)"
+      >
+        <FaFilePdf /> PDF
+      </button>
+    ),
+    width: "110px",
+  },
 ];
 
 export default function ViewSalary() {
@@ -142,12 +159,14 @@ export default function ViewSalary() {
           const rows = data.salary.map((sal, i) => ({
             _id: sal._id,
             sno: i + 1,
-            empId: sal.employee.employeeId,
+            empId: sal.employee?.employeeId || "",
             salary: sal.basicSalary,
             allowance: sal.allowances,
             deduction: sal.deductions,
             total: sal.netSalary,
-            payDate: new Date(sal.payDate).toLocaleDateString(),
+            payDate: formatDay(sal.payDate),
+            payDateRaw: sal.payDate,
+            name: sal.employee?.userId?.name || "",
           }));
           setSalaries(rows);
           setFiltered(rows);
@@ -177,7 +196,7 @@ export default function ViewSalary() {
       <h3 className="text-lg md:text-2xl font-bold text-gray-100">Salary History</h3>
 
       {/* 2) Back button below title */}
-      <div>
+      <div className="flex items-center justify-between gap-3">
         <Link
           to="/admin-dashboard/employees"
           className="
@@ -187,6 +206,23 @@ export default function ViewSalary() {
         >
           ← Back to Employees
         </Link>
+        <button
+          onClick={() =>
+            exportToCsv(`salary-history-${filtered[0]?.empId || "employee"}.csv`, [
+              { header: "Employee ID", value: (r) => r.empId },
+              { header: "Name", value: (r) => r.name },
+              { header: "Basic Salary", value: (r) => r.salary },
+              { header: "Allowances", value: (r) => r.allowance },
+              { header: "Deductions", value: (r) => r.deduction },
+              { header: "Net Salary", value: (r) => r.total },
+              { header: "Pay Date", value: (r) => new Date(r.payDateRaw).toISOString().slice(0, 10) },
+            ], filtered)
+          }
+          disabled={!filtered.length}
+          className="flex items-center gap-2 bg-[#242b35] border border-gray-600 text-gray-200 px-3 py-2 rounded-lg text-sm hover:border-blue-500 hover:text-blue-400 disabled:opacity-40"
+        >
+          <FaDownload /> Export CSV
+        </button>
       </div>
 
       {/* 3) Table */}

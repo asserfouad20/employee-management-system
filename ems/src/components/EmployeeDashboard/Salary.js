@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import DataTable from "react-data-table-component";
-import { FaMoneyBillWave, FaCalendarAlt } from "react-icons/fa";
+import { FaMoneyBillWave, FaCalendarAlt, FaFilePdf } from "react-icons/fa";
+import { downloadPayslip } from "../../utils/payslip";
+import { formatDay } from "../../utils/tableStyles";
 
 const Salary = () => {
   const [salaries, setSalaries] = useState([]);
@@ -80,11 +82,25 @@ const Salary = () => {
       selector: (row) => row.payDate,
       cell: (row) => (
         <span className="text-sm font-medium">
-          {new Date(row.payDate).toLocaleDateString()}
+          {formatDay(row.payDate)}
         </span>
       ),
       sortable: true,
       center: true,
+    },
+    {
+      name: "Payslip",
+      cell: (row) => (
+        <button
+          onClick={() => downloadPayslip(row._id)}
+          className="flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300"
+          title="Download payslip (PDF)"
+        >
+          <FaFilePdf /> PDF
+        </button>
+      ),
+      center: true,
+      width: "110px",
     },
   ];
 

@@ -24,7 +24,7 @@ export default function AddSalary() {
 
   const [submitting, setSubmitting] = useState(false);
 
-  // 1️⃣ Load departments
+  // Load departments
   useEffect(() => {
     axios
       .get("/api/department", {
@@ -36,7 +36,7 @@ export default function AddSalary() {
       .catch((err) => console.error("Could not load departments", err));
   }, []);
 
-  // 2️⃣ When department changes, fetch its employees
+  // When department changes, fetch its employees
   const handleDepartment = async (e) => {
     const depId = e.target.value;
     // reset the form’s employee picker
@@ -61,13 +61,13 @@ export default function AddSalary() {
     }
   };
 
-  // 3️⃣ Handle any other form field changes
+  // Handle any other form field changes
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
   };
 
-  // 4️⃣ Submit the form
+  // Submit the form
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);

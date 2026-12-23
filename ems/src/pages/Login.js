@@ -12,18 +12,25 @@ const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  // Load saved credentials on component mount
+  // Load the remembered Email / Employee ID on mount. Only the identifier is
+  // kept: storing the password in localStorage exposed it to any script on the page.
   useEffect(() => {
-    const savedCredentials = localStorage.getItem("rememberedCredentials");
-    if (savedCredentials) {
+    // Remove credentials saved by older versions (they included the password)
+    const legacy = localStorage.getItem("rememberedCredentials");
+    if (legacy) {
       try {
-        const { email: savedEmail, password: savedPassword } = JSON.parse(savedCredentials);
-        setEmail(savedEmail);
-        setPassword(savedPassword);
-        setRememberMe(true);
+        const { email: savedEmail } = JSON.parse(legacy);
+        if (savedEmail) localStorage.setItem("rememberedIdentifier", savedEmail);
       } catch (e) {
-        console.error("Failed to load saved credentials:", e);
+        /* ignore malformed value */
       }
+      localStorage.removeItem("rememberedCredentials");
+    }
+
+    const savedIdentifier = localStorage.getItem("rememberedIdentifier");
+    if (savedIdentifier) {
+      setEmail(savedIdentifier);
+      setRememberMe(true);
     }
   }, []);
 
@@ -32,9 +39,9 @@ const Login = () => {
     const isChecked = e.target.checked;
     setRememberMe(isChecked);
 
-    // If unchecking, immediately remove saved credentials
+    // If unchecking, immediately forget the saved identifier
     if (!isChecked) {
-      localStorage.removeItem("rememberedCredentials");
+      localStorage.removeItem("rememberedIdentifier");
     }
   };
 
@@ -42,28 +49,19 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      console.log({ email, password });
-
       const { data } = await axios.post("/api/auth/login", { email, password });
 
       if (data.success) {
         // 1) Handle "Remember Me" functionality
         if (rememberMe) {
-          // Save credentials to localStorage
-          localStorage.setItem(
-            "rememberedCredentials",
-            JSON.stringify({ email, password })
-          );
+          // Remember only the Email / Employee ID, never the password
+          localStorage.setItem("rememberedIdentifier", email);
         } else {
-          // Remove saved credentials if "Remember Me" is unchecked
-          localStorage.removeItem("rememberedCredentials");
+          localStorage.removeItem("rememberedIdentifier");
         }
 
-        // 2) update auth context
-        login(data.user);
-
-        // 3) persist the JWT
-        localStorage.setItem("token", data.token);
+        // 2) persist the JWT and update auth context
+        login(data.user, data.token);
 
         // 4) show success toast
         setToast({
@@ -184,6 +182,7 @@ const Login = () => {
               </label>
               <button
                 type="button"
+                onClick={() => navigate("/forgot-password")}
                 className="text-sm sm:text-base text-blue-400 hover:text-blue-300 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#242b35] rounded px-2 py-1"
               >
                 Forgot password?

@@ -13,6 +13,8 @@ import {
   FaChartBar,
   FaBars,
   FaTimes,
+  FaFileInvoiceDollar,
+  FaCalendarCheck,
 } from "react-icons/fa";
 
 const AdminSidebar = () => {
@@ -53,7 +55,7 @@ const AdminSidebar = () => {
       </div>
 
       {/* Navigation */}
-      <nav className="mt-2 flex flex-col px-3">
+      <nav className="mt-2 flex flex-col px-3 pb-4 max-h-[calc(100vh-4.5rem)] overflow-y-auto">
         <NavLink
           to="/admin-dashboard"
           end
@@ -131,6 +133,21 @@ const AdminSidebar = () => {
         </NavLink>
 
         <NavLink
+          to="/admin-dashboard/payroll"
+          onClick={closeSidebar}
+          className={({ isActive }) =>
+            `${linkClasses} ${
+              isActive
+                ? "bg-blue-600/20 border-l-4 border-blue-500 text-blue-400"
+                : "text-gray-300 hover:bg-blue-600/10 hover:text-blue-400"
+            }`
+          }
+        >
+          <FaFileInvoiceDollar className="text-xl ml-2" />
+          <span className="ml-4">Payroll</span>
+        </NavLink>
+
+        <NavLink
           to="/admin-dashboard/attendance"
           onClick={closeSidebar}
           className={({ isActive }) =>
@@ -158,6 +175,21 @@ const AdminSidebar = () => {
         >
           <FaChartBar className="text-xl ml-2" />
           <span className="ml-4">Attendance Report</span>
+        </NavLink>
+
+        <NavLink
+          to="/admin-dashboard/leave-settings"
+          onClick={closeSidebar}
+          className={({ isActive }) =>
+            `${linkClasses} ${
+              isActive
+                ? "bg-blue-600/20 border-l-4 border-blue-500 text-blue-400"
+                : "text-gray-300 hover:bg-blue-600/10 hover:text-blue-400"
+            }`
+          }
+        >
+          <FaCalendarCheck className="text-xl ml-2" />
+          <span className="ml-4">Holidays & Leave Policy</span>
         </NavLink>
 
         <NavLink

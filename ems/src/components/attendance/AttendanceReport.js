@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import DataTable from "react-data-table-component";
+import { FaDownload } from "react-icons/fa";
+import { exportToCsv } from "../../utils/csv";
 
 const AttendanceReport = () => {
   const [reportData, setReportData] = useState(null);
@@ -103,7 +105,7 @@ const AttendanceReport = () => {
   const columns = [
     {
       name: "Date",
-      selector: (row) => new Date(row.date).toLocaleDateString(),
+      selector: (row) => new Date(row.date).toLocaleDateString(undefined, { timeZone: "UTC" }),
       sortable: true,
       width: "120px",
     },
@@ -302,6 +304,34 @@ const AttendanceReport = () => {
                 {reportData.summary.totalWorkingHours.toFixed(1)}h
               </p>
             </div>
+          </div>
+        )}
+
+        {/* Export */}
+        {reportData && reportData.records && reportData.records.length > 0 && !loading && (
+          <div className="flex justify-end mb-3">
+            <button
+              onClick={() =>
+                exportToCsv(
+                  `attendance-report-${filters.year}-${String(filters.month).padStart(2, "0")}.csv`,
+                  [
+                    { header: "Date", value: (r) => new Date(r.date).toISOString().slice(0, 10) },
+                    { header: "Employee ID", value: (r) => r.employee?.employeeId || "" },
+                    { header: "Name", value: (r) => r.employee?.userId?.name || "" },
+                    { header: "Department", value: (r) => r.employee?.department?.dep_name || "" },
+                    { header: "Status", value: (r) => r.status },
+                    { header: "Time In", value: (r) => r.timeIn || "" },
+                    { header: "Time Out", value: (r) => r.timeOut || "" },
+                    { header: "Hours", value: (r) => r.workingHours ?? "" },
+                    { header: "Remarks", value: (r) => r.remarks || "" },
+                  ],
+                  [...reportData.records].sort((a, b) => new Date(a.date) - new Date(b.date))
+                )
+              }
+              className="flex items-center gap-2 bg-[#1a1f26] border border-gray-600 text-gray-200 px-3 py-2 rounded-lg text-sm hover:border-blue-500 hover:text-blue-400"
+            >
+              <FaDownload /> Export CSV
+            </button>
           </div>
         )}
 

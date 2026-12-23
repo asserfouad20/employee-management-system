@@ -5,6 +5,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import './styles/toast.css';
 
 import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import AdminDashboard from "./pages/AdminDashboard";
 import EmployeeDashboard from "./pages/EmployeeDashboard";
 import PrivateRoutes from "./utils/PrivateRoutes";
@@ -26,6 +28,8 @@ import AdminLeaves from "./components/leave/AdminLeaves";
 import AdminSettings from "./components/settings/AdminSettings";
 import Attendance from "./components/attendance/Attendance";
 import AttendanceReport from "./components/attendance/AttendanceReport";
+import Payroll from "./components/salary/Payroll";
+import LeaveSettings from "./components/leave/LeaveSettings";
 
 // Employee Dashboard Components
 import EmployeeSummary from "./components/EmployeeDashboard/Summary";
@@ -33,6 +37,7 @@ import EmployeeProfile from "./components/EmployeeDashboard/Profile";
 import EmployeeSalary from "./components/EmployeeDashboard/Salary";
 import EmployeeLeaves from "./components/EmployeeDashboard/Leaves";
 import EmployeeSettings from "./components/EmployeeDashboard/Settings";
+import MyAttendance from "./components/EmployeeDashboard/MyAttendance";
 
 export default function App() {
   return (
@@ -41,6 +46,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       <Route
         path="/admin-dashboard"
         element={
@@ -66,6 +73,8 @@ export default function App() {
         <Route path="settings" element={<AdminSettings />} />
         <Route path="attendance" element={<Attendance />} />
         <Route path="attendance-report" element={<AttendanceReport />} />
+        <Route path="payroll" element={<Payroll />} />
+        <Route path="leave-settings" element={<LeaveSettings />} />
       </Route>
       <Route
         path="/employee-dashboard"
@@ -81,6 +90,7 @@ export default function App() {
         <Route path="profile" element={<EmployeeProfile />} />
         <Route path="salary" element={<EmployeeSalary />} />
         <Route path="leaves" element={<EmployeeLeaves />} />
+        <Route path="attendance" element={<MyAttendance />} />
         <Route path="settings" element={<EmployeeSettings />} />
       </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />

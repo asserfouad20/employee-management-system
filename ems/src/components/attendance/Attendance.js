@@ -196,7 +196,7 @@ const Attendance = () => {
     },
     {
       name: "Date",
-      selector: (row) => new Date(row.date).toLocaleDateString(),
+      selector: (row) => new Date(row.date).toLocaleDateString(undefined, { timeZone: "UTC" }),
       sortable: true,
     },
     {

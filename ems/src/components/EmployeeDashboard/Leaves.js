@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import DataTable from "react-data-table-component";
 import { FaTimes } from "react-icons/fa";
+import { formatDay } from "../../utils/tableStyles";
+import { showToast } from "../../utils/toast";
 
 const Leaves = () => {
   const [leaves, setLeaves] = useState([]);
@@ -11,6 +13,9 @@ const Leaves = () => {
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [toast, setToast] = useState({ show: false, message: "", type: "" });
+  const [balances, setBalances] = useState([]);
+  const currentYear = new Date().getFullYear();
+  const [balanceYear, setBalanceYear] = useState(currentYear);
 
   const [formData, setFormData] = useState({
     leaveType: "",
@@ -96,8 +101,22 @@ const Leaves = () => {
       sortable: true,
     },
     {
+      name: "DAYS",
+      selector: (row) => row.days,
+      sortable: true,
+      width: "90px",
+    },
+    {
       name: "DESCRIPTION",
       selector: (row) => row.description,
+      cell: (row) => (
+        <div className="py-2">
+          <div>{row.description}</div>
+          {row.adminComment && (
+            <div className="text-xs text-gray-400 mt-1">Reviewer note: {row.adminComment}</div>
+          )}
+        </div>
+      ),
       wrap: true,
     },
     {
@@ -115,6 +134,8 @@ const Leaves = () => {
               ? "bg-green-700/30 text-green-300 border-green-600/50"
               : row.status === "Rejected"
               ? "bg-red-700/30 text-red-300 border-red-600/50"
+              : row.status === "Cancelled"
+              ? "bg-gray-700/30 text-gray-400 border-gray-600/50"
               : "bg-yellow-700/30 text-yellow-300 border-yellow-600/50"
           }`}
         >
@@ -123,11 +144,66 @@ const Leaves = () => {
       ),
       sortable: true,
     },
+    {
+      name: "ACTIONS",
+      cell: (row) =>
+        row.status === "Pending" ? (
+          <button
+            onClick={() => handleCancel(row._id)}
+            className="bg-gray-600 text-white px-3 py-1 rounded-lg text-xs font-semibold hover:bg-red-600 transition-colors"
+          >
+            Cancel
+          </button>
+        ) : (
+          <span className="text-gray-500 text-xs">—</span>
+        ),
+      width: "110px",
+    },
   ];
+
+  const fetchBalance = async () => {
+    try {
+      const { data } = await axios.get(`/api/leave/balance?year=${balanceYear}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      if (data.success) setBalances(data.balances);
+    } catch (error) {
+      console.error("Error fetching leave balance:", error);
+    }
+  };
+
+  const handleCancel = (leaveId) => {
+    showToast.confirm("Cancel this leave request?", async () => {
+      try {
+        const { data } = await axios.put(
+          `/api/leave/${leaveId}/cancel`,
+          {},
+          { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+        );
+        if (data.success) {
+          setToast({ show: true, message: "Leave request cancelled", type: "success" });
+          fetchLeaves();
+          fetchBalance();
+        }
+      } catch (error) {
+        setToast({
+          show: true,
+          message: error.response?.data?.error || "Failed to cancel leave",
+          type: "error",
+        });
+      }
+    });
+  };
 
   useEffect(() => {
     fetchLeaves();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    fetchBalance();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [balanceYear]);
 
   useEffect(() => {
     if (searchStatus === "") {
@@ -169,9 +245,11 @@ const Leaves = () => {
           _id: leave._id,
           sno: index + 1,
           leaveType: leave.leaveType,
-          from: new Date(leave.startDate).toLocaleDateString(),
-          to: new Date(leave.endDate).toLocaleDateString(),
+          from: formatDay(leave.startDate),
+          to: formatDay(leave.endDate),
+          days: leave.days ?? "",
           description: leave.reason,
+          adminComment: leave.adminComment || "",
           appliedDate: new Date(leave.appliedAt).toLocaleDateString(),
           status: leave.status,
         }));
@@ -222,6 +300,7 @@ const Leaves = () => {
           reason: "",
         });
         fetchLeaves(); // Refresh the list
+        fetchBalance();
       }
     } catch (error) {
       console.error("Error applying for leave:", error);
@@ -259,6 +338,47 @@ const Leaves = () => {
 
       {/* Header */}
       <h2 className="text-2xl font-bold mb-6 text-gray-100">Manage Leaves</h2>
+
+      {/* Leave balance for the current year */}
+      {balances.length > 0 && (
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-2">
+            <h3 className="text-sm font-semibold text-gray-400">Leave balance</h3>
+            <select
+              aria-label="Balance year"
+              value={balanceYear}
+              onChange={(e) => setBalanceYear(Number(e.target.value))}
+              className="bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-2 py-0.5 text-sm"
+            >
+              {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            {balances.map((b) => (
+              <div key={b.leaveType} className="bg-[#242b35] border border-gray-700/50 rounded-xl p-4 shadow-lg">
+                <p className="text-xs text-gray-400">{b.leaveType}</p>
+                <p className="text-2xl font-bold text-gray-100">
+                  {b.remaining}
+                  <span className="text-sm font-normal text-gray-500"> / {b.allowance} days</span>
+                </p>
+                <div className="w-full h-1.5 bg-gray-700 rounded-full mt-2 overflow-hidden">
+                  <div
+                    className="h-full bg-blue-500"
+                    style={{ width: `${b.allowance ? Math.min(100, ((b.used + b.pending) / b.allowance) * 100) : 0}%` }}
+                  />
+                </div>
+                <p className="text-[11px] text-gray-500 mt-1">
+                  {b.used} used{b.pending ? ` · ${b.pending} pending` : ""}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Search and Add Button */}
       <div className="flex justify-between items-center mb-4">
@@ -329,6 +449,12 @@ const Leaves = () => {
                   <option value="Maternity Leave">Maternity Leave</option>
                   <option value="Paternity Leave">Paternity Leave</option>
                 </select>
+                {formData.leaveType && balances.length > 0 && (
+                  <p className="text-xs text-gray-400 mt-1">
+                    {balances.find((b) => b.leaveType === formData.leaveType)?.remaining ?? 0} working day(s)
+                    left in {balanceYear}. Weekends and public holidays are not counted.
+                  </p>
+                )}
               </div>
 
               {/* Start Date */}

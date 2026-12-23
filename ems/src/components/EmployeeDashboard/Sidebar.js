@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { FaTachometerAlt, FaUser, FaMoneyBillWave, FaCalendarAlt, FaCog, FaSignOutAlt, FaBars, FaTimes } from "react-icons/fa";
+import { FaTachometerAlt, FaUser, FaMoneyBillWave, FaCalendarAlt, FaCog, FaSignOutAlt, FaBars, FaTimes, FaClipboardCheck } from "react-icons/fa";
 import { useAuth } from "../../context/authContext";
 
 const Sidebar = () => {
@@ -102,6 +102,21 @@ const Sidebar = () => {
         >
           <FaCalendarAlt className="text-xl ml-2" />
           <span className="ml-4">Leave</span>
+        </NavLink>
+
+        <NavLink
+          to="/employee-dashboard/attendance"
+          onClick={closeSidebar}
+          className={({ isActive }) =>
+            `${linkClasses} ${
+              isActive
+                ? "bg-blue-600/20 border-l-4 border-blue-500 text-blue-400"
+                : "text-gray-300 hover:bg-blue-600/10 hover:text-blue-400"
+            }`
+          }
+        >
+          <FaClipboardCheck className="text-xl ml-2" />
+          <span className="ml-4">My Attendance</span>
         </NavLink>
 
         <NavLink
